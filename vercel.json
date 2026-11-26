@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/rates/sync",
+      "schedule": "*/30 * * * *"
+    }
+  ]
+}

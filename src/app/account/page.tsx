@@ -1,0 +1,6 @@
+ "use client";
+import {useEffect,useState} from "react";import {createClient} from "@/lib/supabase/client";
+export default function Account(){const db=createClient();const [rows,setRows]=useState<any[]>([]);const [email,setEmail]=useState("");const [phone,setPhone]=useState("");const [msg,setMsg]=useState("");
+ useEffect(()=>{(async()=>{const {data:{user}}=await db.auth.getUser();if(!user){location.href="/login?next=/account";return}setEmail(user.email||"");setPhone(user.phone||"");const {data,error}=await db.from("requests").select("*").order("created_at",{ascending:false});if(error)setMsg(error.message);setRows(data||[])})()},[]);
+ return <main className="container section"><div className="card"><h1>حساب کاربری</h1><p>ایمیل: {email||"ثبت نشده"}</p><p>موبایل: {phone||"ثبت نشده"}</p><button className="btn secondary" onClick={async()=>{await db.auth.signOut();location.href="/"}}>خروج از حساب</button></div><h2>تاریخچه درخواست‌ها</h2>{msg&&<p>{msg}</p>}{rows.map(r=><article className="card" key={r.id} style={{marginBottom:10}}>#{r.id} · {r.request_type==="buy"?"خرید":"فروش"} {r.amount} {r.currency_code} · {r.status}<p className="muted">{new Date(r.created_at).toLocaleString("fa-IR")}</p></article>)}</main>
+}

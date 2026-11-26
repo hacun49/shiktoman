@@ -1,0 +1,8 @@
+ "use client";
+import {useState} from "react"; import {createClient} from "@/lib/supabase/client"; import Link from "next/link";
+export default function Login(){const supabase=createClient();const [phone,setPhone]=useState("");const [otp,setOtp]=useState("");const [sent,setSent]=useState(false);const [msg,setMsg]=useState("");
+ async function google(){const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:`${location.origin}/auth/callback`}});if(error)setMsg(error.message)}
+ async function send(){const {error}=await supabase.auth.signInWithOtp({phone});setMsg(error?error.message:"کد تأیید ارسال شد.");if(!error)setSent(true)}
+ async function verify(){const {error}=await supabase.auth.verifyOtp({phone,token:otp,type:"sms"});if(error)setMsg(error.message);else location.href=new URLSearchParams(location.search).get("next")||"/"}
+ return <main className="container"><div className="card form"><Link href="/" className="brand">SHIK TOMAN</Link><h1>ورود / ثبت‌نام</h1><p className="muted">با گوگل یا شماره تلفن همراه وارد شوید.</p><button className="btn secondary" style={{width:"100%"}} onClick={google}>ادامه با Google</button><hr style={{border:0,borderTop:"1px solid var(--line)",margin:"22px 0"}}/><div className="field"><label>شماره موبایل با کد کشور</label><input dir="ltr" placeholder="+98912..." value={phone} onChange={e=>setPhone(e.target.value)}/></div>{sent&&<div className="field"><label>کد پیامکی</label><input dir="ltr" value={otp} onChange={e=>setOtp(e.target.value)} maxLength={6}/></div>}<button className="btn" style={{width:"100%"}} onClick={sent?verify:send}>{sent?"تأیید کد و ورود":"ارسال کد تأیید"}</button>{msg&&<p role="status">{msg}</p>}</div></main>
+}
